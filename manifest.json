@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Livan",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A cheerful, private water reminder with a daily glass goal. Soft popups, no nagging, everything stays on your device.",
   "minimum_chrome_version": "110",
   "icons": {
