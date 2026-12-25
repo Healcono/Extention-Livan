@@ -16,18 +16,18 @@ function glassSvg(frac, size) {
   const y = Math.max(18, 96 - 82 * f);
   const parts = [
     ['defs', {}, [['clipPath', { id: 'lvclip' }, [['path', { d: GLASS }]]]]],
-    ['path', { d: GLASS, fill: '#DDF1FD' }]
+    ['path', { d: GLASS, fill: '#f4f6f3' }]
   ];
   if (f > 0) {
     parts.push(['g', { 'clip-path': 'url(#lvclip)' }, [
-      ['path', { d: `M0 ${y} Q12.5 ${y - 6} 25 ${y} T50 ${y} T75 ${y} T100 ${y} V100 H0 Z`, fill: '#4DB4F7' }]
+      ['path', { d: `M0 ${y} Q12.5 ${y - 6} 25 ${y} T50 ${y} T75 ${y} T100 ${y} V100 H0 Z`, fill: '#a9c3c6' }]
     ]]);
   }
   parts.push(
-    ['path', { d: GLASS, fill: 'none', stroke: '#3B8FD6', 'stroke-width': 5, 'stroke-linejoin': 'round' }],
-    ['circle', { cx: 42, cy: 64, r: 4, fill: '#14364F' }],
-    ['circle', { cx: 58, cy: 64, r: 4, fill: '#14364F' }],
-    ['path', { d: 'M42 75 Q50 83 58 75', fill: 'none', stroke: '#14364F', 'stroke-width': 4, 'stroke-linecap': 'round' }]
+    ['path', { d: GLASS, fill: 'none', stroke: '#a3ada3', 'stroke-width': 5, 'stroke-linejoin': 'round' }],
+    ['circle', { cx: 42, cy: 64, r: 4, fill: '#56675a' }],
+    ['circle', { cx: 58, cy: 64, r: 4, fill: '#56675a' }],
+    ['path', { d: 'M42 75 Q50 83 58 75', fill: 'none', stroke: '#56675a', 'stroke-width': 4, 'stroke-linecap': 'round' }]
   );
   const root = svg('svg', { width: size, height: size, viewBox: '0 0 100 100', 'aria-hidden': 'true' });
   for (const p of parts) root.appendChild(svg(p[0], p[1], p[2]));
@@ -79,17 +79,17 @@ async function render() {
     tomorrow.setDate(tomorrow.getDate() + 1);
     const [hh, mm] = s.workStart.split(':').map(Number);
     tomorrow.setHours(hh, mm, 0, 0);
-    pauseBlock = [
+    pauseBlock = h('div', { class: 'pauses' },
       h('button', { type: 'button', onclick: () => sendPause(Date.now() + 30 * 60000) }, t(lang, 'pause_30')),
       h('button', { type: 'button', onclick: () => sendPause(Date.now() + 60 * 60000) }, t(lang, 'pause_60')),
       h('button', { type: 'button', onclick: () => sendPause(tomorrow.getTime()) }, t(lang, 'pause_tomorrow'))
-    ];
+    );
   }
 
   app.replaceChildren(
     h('div', { class: 'brand' },
-      h('img', { src: 'icons/icon-48.png', alt: '' }),
-      h('div', {}, h('b', {}, 'Livan'), h('span', { class: 'sub' }, t(lang, 'tagline')))
+      h('img', { src: 'cup.svg', alt: '' }),
+      h('div', {}, h('b', {}, t(lang, 'app')), h('span', { class: 'sub' }, t(lang, 'tagline')))
     ),
     h('div', { class: 'card today' },
       glassSvg(frac, 110),

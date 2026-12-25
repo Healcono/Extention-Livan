@@ -8,6 +8,7 @@ export const REMINDERS = {
 
 export const STRINGS = {
   fa: {
+    app: 'لیوان',
     tagline: 'یادآور شاد نوشیدن آب',
     msgs: [
       'یک لیوان آب بنوش، بدنت لبخند می‌زند!',
@@ -24,7 +25,7 @@ export const STRINGS = {
     progress: '{c} از {g} لیوان',
     celebrate: 'هدف امروزت کامل شد: {g} لیوان! آفرین.',
     // toolbar popup
-    plus: '+۱ لیوان',
+    plus: '\u2066+۱\u2069 لیوان',
     minus: 'کم کردن یک لیوان',
     streak: 'زنجیره: {n} روز با هدف کامل',
     paused_until: 'تا ساعت {time} ساکت است',
@@ -34,7 +35,7 @@ export const STRINGS = {
     pause_tomorrow: 'تا فردا ساکت',
     settings: 'تنظیمات',
     // options
-    opt_title: 'تنظیمات Livan',
+    opt_title: 'تنظیمات لیوان',
     general: 'عمومی',
     language: 'زبان',
     sound: 'صدای قلپ‌قلپ',
@@ -51,10 +52,11 @@ export const STRINGS = {
     after_goal: 'بعد از رسیدن به هدف هم یادآوری کن',
     test: 'نمایش نمونه',
     saved: 'ذخیره شد',
-    privacy: 'همه‌چیز فقط روی این دستگاه می‌ماند. Livan محتوای صفحه‌ها را نمی‌خواند و هیچ داده‌ای جایی نمی‌فرستد. دسترسی به سایت‌ها فقط برای نشان دادن پاپ‌آپ روی تب فعال لازم است. این برنامه توصیه‌ی پزشکی نمی‌کند؛ مقدار آب مناسب برای هر نفر فرق دارد.',
+    privacy: 'همه‌چیز فقط روی این دستگاه می‌ماند. لیوان محتوای صفحه‌ها را نمی‌خواند و هیچ داده‌ای جایی نمی‌فرستد. دسترسی به سایت‌ها فقط برای نشان دادن پاپ‌آپ روی تب فعال لازم است. این برنامه توصیه‌ی پزشکی نمی‌کند؛ مقدار آب مناسب برای هر نفر فرق دارد.',
     day_names: ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش']
   },
   en: {
+    app: 'Livan',
     tagline: 'A cheerful nudge to drink water',
     msgs: [
       'Have a glass of water. Your body will smile!',
@@ -101,13 +103,9 @@ export const STRINGS = {
   }
 };
 
+// The café speaks Persian; English is one click away in the settings.
 export function defaultLang() {
-  try {
-    const l = (chrome.i18n.getUILanguage() || navigator.language || 'en').toLowerCase();
-    return l.startsWith('fa') ? 'fa' : 'en';
-  } catch (e) {
-    return 'en';
-  }
+  return 'fa';
 }
 
 export function defaultSettings() {
@@ -191,7 +189,7 @@ export function buildPayload(s, { count = 0, msgIndex = 0, celebrate = false } =
     id: ID,
     lang,
     dir: lang === 'fa' ? 'rtl' : 'ltr',
-    title: 'Livan',
+    title: t(lang, 'app'),
     body: celebrate ? t(lang, 'celebrate', { g }) : msgs[msgIndex % msgs.length],
     count,
     goal: s.goal,

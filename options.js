@@ -116,7 +116,7 @@ function render() {
   );
 
   app.replaceChildren(
-    h('h1', {}, t(lang, 'opt_title')),
+    h('div', { class: 'opt-head' }, h('img', { src: 'cup.svg', alt: '' }), h('h1', {}, t(lang, 'opt_title'))),
     general,
     water,
     h('p', { class: 'privacy' }, t(lang, 'privacy'))

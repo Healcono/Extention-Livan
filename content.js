@@ -6,19 +6,25 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const GLASS = 'M24 14 H76 L68 90 Q67 96 61 96 H39 Q33 96 32 90 Z';
 
+  // The extension's own copy of Vazirmatn, under a private name so the page's fonts are untouched.
+  try {
+    const face = new FontFace('HC Vazirmatn', `url("${chrome.runtime.getURL('fonts/vazirmatn.woff2')}")`, { weight: '100 900' });
+    face.load().then((f) => document.fonts.add(f)).catch(() => {});
+  } catch (e) { /* the system font is used instead */ }
+
   const CSS = `
     :host { all: initial; }
     .wrap { position: fixed; bottom: 20px; width: min(340px, calc(100vw - 40px)); z-index: 2147483647;
-      font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    .card { --bg:#F1FAFF; --bd:#BFE6FB; --tx:#0F3550; --sub:#3A6985; --ic:#DDF1FD; --c1:#4DB4F7;
-      --pbg:#FFD76B; --ptx:#5A3B00; --sbd:#8FC8EA; --stx:#1B5E96; --track:#BFE6FB;
+      font-family: 'HC Vazirmatn', Vazirmatn, Tahoma, sans-serif; }
+    .card { --bg:#ffffff; --bd:#d9dbd6; --tx:#30342f; --sub:#666b66; --ic:#e3e7e1; --c1:#a9c3c6;
+      --pbg:#56675a; --ptx:#fff; --sbd:#b9c0b8; --stx:#4b5c4f; --track:#e3e7e1;
       box-sizing: border-box; padding: 18px 18px 0; background: var(--bg); border: 1px solid var(--bd);
-      border-radius: 20px; overflow: hidden; color: var(--tx); box-shadow: 0 8px 28px rgba(15,53,80,.18);
+      border-radius: 20px; overflow: hidden; color: var(--tx); box-shadow: 0 8px 28px rgba(48,52,47,.2);
       opacity: 0; transform: translateY(16px) scale(.97);
       transition: opacity .5s ease, transform .65s cubic-bezier(.34,1.56,.64,1); }
     @media (prefers-color-scheme: dark) {
-      .card { --bg:#13222D; --bd:#25465C; --tx:#E4F5FF; --sub:#A8CBE0; --ic:#1F3A4D;
-        --pbg:#5C4510; --ptx:#FFE29A; --sbd:#3A6580; --stx:#9AD3F5; --track:#25465C;
+      .card { --bg:#2a2e2a; --bd:#3e443e; --tx:#ecefea; --sub:#a9b0a8; --ic:#353b35;
+        --pbg:#a9bfac; --ptx:#1c211d; --sbd:#566057; --stx:#b9ccbb; --track:#3e443e;
         box-shadow: 0 8px 28px rgba(0,0,0,.45); }
     }
     .card.in { opacity: 1; transform: none; }
@@ -54,18 +60,18 @@
     const y = Math.max(18, 96 - 82 * f);
     const parts = [
       ['defs', {}, [['clipPath', { id: 'lvclip' }, [['path', { d: GLASS }]]]]],
-      ['path', { d: GLASS, fill: '#DDF1FD' }]
+      ['path', { d: GLASS, fill: '#f4f6f3' }]
     ];
     if (f > 0) {
       parts.push(['g', { 'clip-path': 'url(#lvclip)' }, [
-        ['path', { d: `M0 ${y} Q12.5 ${y - 6} 25 ${y} T50 ${y} T75 ${y} T100 ${y} V100 H0 Z`, fill: '#4DB4F7' }]
+        ['path', { d: `M0 ${y} Q12.5 ${y - 6} 25 ${y} T50 ${y} T75 ${y} T100 ${y} V100 H0 Z`, fill: '#a9c3c6' }]
       ]]);
     }
     parts.push(
-      ['path', { d: GLASS, fill: 'none', stroke: '#3B8FD6', 'stroke-width': 5, 'stroke-linejoin': 'round' }],
-      ['circle', { cx: 42, cy: 64, r: 4, fill: '#14364F' }],
-      ['circle', { cx: 58, cy: 64, r: 4, fill: '#14364F' }],
-      ['path', { d: 'M42 75 Q50 83 58 75', fill: 'none', stroke: '#14364F', 'stroke-width': 4, 'stroke-linecap': 'round' }]
+      ['path', { d: GLASS, fill: 'none', stroke: '#a3ada3', 'stroke-width': 5, 'stroke-linejoin': 'round' }],
+      ['circle', { cx: 42, cy: 64, r: 4, fill: '#56675a' }],
+      ['circle', { cx: 58, cy: 64, r: 4, fill: '#56675a' }],
+      ['path', { d: 'M42 75 Q50 83 58 75', fill: 'none', stroke: '#56675a', 'stroke-width': 4, 'stroke-linecap': 'round' }]
     );
     const root = svg('svg', { width: size, height: size, viewBox: '0 0 100 100', 'aria-hidden': 'true' });
     for (const p of parts) root.appendChild(svg(p[0], p[1], p[2]));
@@ -175,6 +181,7 @@
       card.classList.remove('in');
       card.classList.add('out');
       setTimeout(() => host.remove(), 500);
+      if (p.sample) return; // trying the popup out is not counted
       try {
         chrome.runtime.sendMessage({ type: 'action', action, source: 'page' });
       } catch (e) {

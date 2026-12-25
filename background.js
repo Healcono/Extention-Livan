@@ -74,7 +74,9 @@ function minutesOf(hhmm) {
 function inWorkHours(s, now) {
   if (!s.days.includes(now.getDay())) return false;
   const cur = now.getHours() * 60 + now.getMinutes();
-  return cur >= minutesOf(s.workStart) && cur <= minutesOf(s.workEnd);
+  const from = minutesOf(s.workStart), to = minutesOf(s.workEnd);
+  // An end before the start means a night shift that runs past midnight.
+  return from <= to ? cur >= from && cur <= to : cur >= from || cur <= to;
 }
 
 async function maybeShow() {
@@ -116,7 +118,7 @@ async function deliver(settings, opts = {}) {
     st.lastMsg = msgIndex;
     await saveState(st);
   }
-  const payload = buildPayload(s, { count, msgIndex, celebrate: !!opts.celebrate });
+  const payload = { ...buildPayload(s, { count, msgIndex, celebrate: !!opts.celebrate }), sample: !!opts.sample };
 
   try {
     const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -132,11 +134,11 @@ async function deliver(settings, opts = {}) {
   const info = {
     type: 'basic',
     iconUrl: ICON,
-    title: 'Livan',
+    title: t(s.lang, 'app'),
     message: payload.body
   };
   if (!payload.celebrate) info.buttons = [{ title: payload.buttons.done }, { title: payload.buttons.snooze }];
-  chrome.notifications.create('n:' + ID + ':' + Date.now() + (payload.celebrate ? ':c' : ''), info);
+  chrome.notifications.create('n:' + ID + ':' + Date.now() + (payload.celebrate || payload.sample ? ':c' : ''), info);
 }
 
 // ---------- user responses ----------
@@ -192,7 +194,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     if (msg.type === 'action') await handleAction(msg.action, msg.source);
     else if (msg.type === 'log') await handleAction(msg.delta > 0 ? 'done' : 'undo', 'toolbar');
-    else if (msg.type === 'test') await deliver();
+    else if (msg.type === 'test') await deliver(null, { sample: true });
     else if (msg.type === 'pause') {
       const st = await getState();
       st.pausedUntil = msg.until || 0;
@@ -205,6 +207,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 chrome.notifications.onButtonClicked.addListener(async (nid, index) => {
   handledNotifications.add(nid);
+  if (nid.endsWith(':c')) return void chrome.notifications.clear(nid); // a sample is not counted
   await handleAction(index === 0 ? 'done' : 'snooze');
   chrome.notifications.clear(nid);
 });
@@ -219,7 +222,10 @@ chrome.notifications.onClosed.addListener(async (nid, byUser) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes.settings) scheduleAll();
+  if (area !== 'local' || !changes.settings) return;
+  // Restart the timer only when the timing itself changed, not for language, sound and so on.
+  const timing = (s) => s ? s.reminders[ID].enabled + '/' + s.reminders[ID].interval : '';
+  if (timing(changes.settings.oldValue) !== timing(changes.settings.newValue)) scheduleAll();
 });
 
 chrome.runtime.onInstalled.addListener(async (details) => {

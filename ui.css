@@ -1,15 +1,5 @@
-:root {
-  --bg: #F1FAFF; --card: #FFFFFF; --bd: #BFE6FB; --tx: #0F3550; --sub: #3A6985;
-  --accent: #4DB4F7; --accent-tx: #1B5E96; --pbg: #FFD76B; --ptx: #5A3B00; --sbd: #8FC8EA;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0E1A23; --card: #13222D; --bd: #25465C; --tx: #E4F5FF; --sub: #A8CBE0;
-    --accent: #4DB4F7; --accent-tx: #9AD3F5; --pbg: #5C4510; --ptx: #FFE29A; --sbd: #3A6580;
-  }
-}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--tx); font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 1.7; }
+body { margin: 0; background: var(--bg); color: var(--tx); font-family: Vazirmatn, Tahoma, sans-serif; font-size: 15px; line-height: 1.7; }
 button, input, select { font-family: inherit; font-size: 14px; color: var(--tx); }
 button { cursor: pointer; min-height: 40px; border-radius: 12px; border: 1px solid var(--sbd); background: transparent; color: var(--accent-tx); padding: 0 14px; }
 button.primary { border: 0; background: var(--pbg); color: var(--ptx); font-weight: 700; }
@@ -18,10 +8,10 @@ input[type=number], input[type=time], input[type=text], select { min-height: 40p
 .sub { color: var(--sub); font-size: 13px; }
 
 /* toolbar popup */
-body.popup { width: 320px; padding: 16px; }
+body.popup { width: 340px; padding: 14px 16px; }
 .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.brand img { width: 36px; height: 36px; }
-.brand b { font-size: 17px; font-weight: 700; display: block; line-height: 1.2; }
+.brand img { width: 76px; height: 76px; }
+.brand b { color: var(--accent-tx); font-size: 19px; font-weight: 700; display: block; line-height: 1.2; }
 .card { background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
 .today { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .count { font-size: 20px; font-weight: 700; }
@@ -46,3 +36,10 @@ body.options h1 { font-size: 24px; margin: 0 0 20px; }
 .toast { position: fixed; bottom: 20px; inset-inline-start: 20px; background: var(--pbg); color: var(--ptx); padding: 8px 16px; border-radius: 12px; opacity: 0; transition: opacity .3s; }
 .toast.show { opacity: 1; }
 .privacy { font-size: 13px; color: var(--sub); }
+
+/* pause buttons share one row */
+.pauses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pauses button { padding: 4px; font-size: 12.5px; line-height: 1.5; }
+.opt-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.opt-head img { width: 92px; height: 92px; }
+body.options .opt-head h1 { margin: 0; color: var(--accent-tx); }
