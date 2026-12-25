@@ -11,6 +11,8 @@ import {
 } from './shared.js';
 
 const ICON = 'icons/icon-128.png';
+// Firefox has no buttons on notifications; there, clicking the notification itself answers it.
+const FIREFOX = navigator.userAgent.includes('Firefox/');
 const handledNotifications = new Set();
 
 // ---------- helpers ----------
@@ -137,7 +139,8 @@ async function deliver(settings, opts = {}) {
     title: t(s.lang, 'app'),
     message: payload.body
   };
-  if (!payload.celebrate) info.buttons = [{ title: payload.buttons.done }, { title: payload.buttons.snooze }];
+  if (FIREFOX && !payload.celebrate) info.message += '\n' + t(s.lang, 'click_note', { done: payload.buttons.done });
+  else if (!payload.celebrate) info.buttons = [{ title: payload.buttons.done }, { title: payload.buttons.snooze }];
   chrome.notifications.create('n:' + ID + ':' + Date.now() + (payload.celebrate || payload.sample ? ':c' : ''), info);
 }
 
@@ -205,10 +208,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return true;
 });
 
-chrome.notifications.onButtonClicked.addListener(async (nid, index) => {
+chrome.notifications.onButtonClicked?.addListener(async (nid, index) => {
   handledNotifications.add(nid);
   if (nid.endsWith(':c')) return void chrome.notifications.clear(nid); // a sample is not counted
   await handleAction(index === 0 ? 'done' : 'snooze');
+  chrome.notifications.clear(nid);
+});
+
+if (FIREFOX) chrome.notifications.onClicked.addListener(async (nid) => {
+  handledNotifications.add(nid);
+  if (!nid.endsWith(':c')) await handleAction('done');
   chrome.notifications.clear(nid);
 });
 
